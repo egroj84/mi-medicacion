@@ -1,0 +1,23 @@
+MIS MEDICINAS - recordatorio personal de medicación (aplicación web)
+
+QUÉ HAY EN LA CARPETA
+  index.html, manifest.webmanifest, sw.js e icon-*.png: la aplicación. No cambies los nombres.
+
+CÓMO USARLA EN EL iPHONE
+  1. Sube la carpeta a un alojamiento web con https (por ejemplo GitHub Pages) y abre la dirección en Safari.
+  2. Pulsa Compartir > Añadir a pantalla de inicio. Se abre como una aplicación y funciona sin conexión.
+  (Abrir index.html directamente desde el móvil no sirve: sin https no se puede instalar ni guardar bien los datos.)
+  En un ordenador sí puedes abrir index.html con doble clic para probarla.
+
+AVISOS
+  - Con la aplicación abierta suena un aviso y sale una ventana en la hora de cada toma (Posponer, Tomar u Omitir).
+  - Una página web no puede despertar el móvil cuando está cerrada. Para no fallar nunca, en Ajustes pulsa
+    "Recordatorios en el calendario": crea un archivo .ics con todas tus tomas como eventos con alarma.
+
+DATOS Y COPIAS
+  - Todo se guarda solo en el navegador del dispositivo; nada sale a internet.
+  - Ajustes > Exportar copia genera un archivo .json. Guárdalo de vez en cuando: si borras los datos del navegador
+    o cambias de móvil, se recupera con Importar copia.
+  - Historial > "Descargar para LibreOffice" crea un .fods que se abre en LibreOffice Calc (guárdalo como .ods).
+
+ES UNA AYUDA PARA RECORDAR TOMAS. No sustituye las indicaciones de tu médico o farmacéutico.
