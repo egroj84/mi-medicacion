@@ -62,7 +62,8 @@ h2{font-size:13px;margin:22px 2px 8px;text-transform:uppercase;letter-spacing:.0
 .btn[disabled]{opacity:.5}
 /* Hoy */
 .semana{display:flex;align-items:center;gap:4px;margin:12px 0}
-.semana .flecha{border:0;background:none;color:var(--tenue);width:30px;height:44px;font-size:20px}
+.semana .flecha{border:0;background:none;color:var(--tenue);width:30px;height:44px;font-size:20px;flex:none}
+.semana-fila{display:flex;gap:4px;flex:1;touch-action:pan-y;min-width:0}
 .dia{flex:1;border:1px solid transparent;background:none;border-radius:14px;padding:6px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:var(--tenue)}
 .dia small{font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .dia b{font-size:17px;color:var(--tinta)}
@@ -225,7 +226,7 @@ function vHoy(){
   for(let i=0;i<7;i++){const x=addDias(ini,i),d=parse(x);sem+=`<button class="dia ${estadoDia(x)} ${x===f?'sel':''} ${x===hoy()?'hoy':''}" data-dia="${x}" aria-label="${fechaLarga(x)}"><small>${DIAS3[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><i></i></button>`}
   const pr=l.length?hechas/l.length:0,C=2*Math.PI*32;
   let h=`<div class="cab"><h1>${esHoy?'Hoy':esc(fechaLarga(f))}</h1><button class="btn m p" data-acc="nueva">+ Medicina</button></div><p class="sub">${esHoy?esc(fechaLarga(f)):(f<hoy()?'Día pasado: puedes corregir el registro':'Día futuro')}${S.aj.nombre?' · '+esc(S.aj.nombre):''}</p>`;
-  h+=`<div class="semana"><button class="flecha" data-sem="-7" aria-label="Semana anterior">‹</button>${sem}<button class="flecha" data-sem="7" aria-label="Semana siguiente">›</button></div>`;
+  h+=`<div class="semana"><button class="flecha" data-sem="-7" aria-label="Semana anterior">‹</button><div class="semana-fila">${sem}</div><button class="flecha" data-sem="7" aria-label="Semana siguiente">›</button></div>`;
   h+=avisos();
   if(S.meds.length&&l.length){h+=`<div class="tarjeta resumen"><div class="anillo"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--suave)" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="var(--acento)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pr)).toFixed(1)}"/></svg><span>${hechas}/${l.length}</span></div><div><b style="font-size:17px">${hechas===l.length?'Todo registrado':(l.length-hechas)+' por registrar'}</b><div class="nota" style="margin:2px 0 0">${hechas} de ${l.length} tomas de ${esHoy?'hoy':'este día'}</div></div></div>`}
   let ult='';
@@ -467,6 +468,35 @@ function mostrarAviso(){const v=vencidas();if(!v.length){if($('.aviso-modal')){c
   $('#av-c').onclick=()=>{delete capa.dataset.fija;cerrarCapa();modalAviso=false;if(tab==='hoy')vHoy()}}
 setInterval(()=>tick(false),15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick(false);if(tab==='hoy'&&sel===hoy()&&capa.hidden)vHoy()}});
+
+/* ====== arrastre del selector de semana ====== */
+let arrFila=null,arrX=0,arrY=0,arrDx=0,arrActivo=false;
+document.addEventListener('touchstart',e=>{
+  const fila=e.target.closest('.semana-fila');if(!fila)return;
+  arrFila=fila;arrX=e.touches[0].clientX;arrY=e.touches[0].clientY;arrDx=0;arrActivo=false;
+  fila.style.transition='none';
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!arrFila)return;
+  const dx=e.touches[0].clientX-arrX,dy=e.touches[0].clientY-arrY;
+  if(!arrActivo){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy))return;arrActivo=true}
+  arrDx=dx;e.preventDefault();
+  arrFila.style.transform=`translateX(${dx}px)`;
+},{passive:false});
+document.addEventListener('touchend',()=>{
+  if(!arrFila)return;
+  const fila=arrFila,dx=arrDx,activo=arrActivo,ancho=fila.offsetWidth||280;
+  arrFila=null;arrActivo=false;
+  if(!activo)return;
+  fila.style.transition='transform .18s ease';
+  if(Math.abs(dx)>ancho*0.18){
+    fila.style.transform=`translateX(${dx<0?-ancho:ancho}px)`;
+    setTimeout(()=>{sel=addDias(sel,dx<0?7:-7);vHoy()},160);
+  }else{
+    fila.style.transform='translateX(0)';
+  }
+});
+document.addEventListener('touchcancel',()=>{if(arrFila){arrFila.style.transition='transform .18s ease';arrFila.style.transform='translateX(0)'}arrFila=null;arrActivo=false});
 
 /* ====== arranque ====== */
 render();
